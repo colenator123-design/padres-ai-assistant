@@ -1,0 +1,22 @@
+[project]
+name = "mlb-morning-brief"
+version = "0.1.0"
+description = "A zero-subscription-cost MLB morning brief powered by n8n, FastAPI, and local Ollama"
+requires-python = ">=3.11"
+dependencies = [
+    "discord.py>=2.6",
+    "fastapi>=0.116",
+    "httpx>=0.28",
+    "pydantic-settings>=2.10",
+    "uvicorn>=0.35",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+

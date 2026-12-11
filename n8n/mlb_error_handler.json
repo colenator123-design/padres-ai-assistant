@@ -1,0 +1,46 @@
+{
+  "name": "MLB 早報 - 全域錯誤紀錄",
+  "id": "MLBErrorHandler2026",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "工作流失敗",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/api/errors",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { workflow: $json.workflow?.name || 'unknown', execution_id: $json.execution?.id || '', message: $json.execution?.error?.message || 'unknown error' } }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "save-error",
+      "name": "寫入錯誤紀錄",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "工作流失敗": {
+      "main": [[{"node": "寫入錯誤紀錄", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Taipei",
+    "executionOrder": "v1"
+  },
+  "versionId": "33be7a75-5440-4c18-b348-5b268d7305f6",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,89 @@
+{
+  "name": "教士休賽季週報 - 每週一",
+  "id": "PadresWeekly2026",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "手動測試",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [260, 220]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "weekly-schedule",
+      "name": "每週一早上 8 點",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/api/deliver-weekly",
+        "options": {"timeout": 60000}
+      },
+      "id": "deliver-weekly",
+      "name": "產生並傳送休賽季週報",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message-field",
+              "name": "message",
+              "value": "={{ $json.digest.message }}",
+              "type": "string"
+            },
+            {
+              "id": "status-field",
+              "name": "delivery_status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "preview",
+      "name": "週報結果",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 320]
+    }
+  ],
+  "connections": {
+    "手動測試": {
+      "main": [[{"node": "產生並傳送休賽季週報", "type": "main", "index": 0}]]
+    },
+    "每週一早上 8 點": {
+      "main": [[{"node": "產生並傳送休賽季週報", "type": "main", "index": 0}]]
+    },
+    "產生並傳送休賽季週報": {
+      "main": [[{"node": "週報結果", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Taipei",
+    "executionOrder": "v1",
+    "errorWorkflow": "MLBErrorHandler2026"
+  },
+  "versionId": "2dc5ae85-d627-45ca-8cbc-d9c40430d0d4",
+  "meta": {"templateCredsSetupCompleted": false},
+  "tags": []
+}

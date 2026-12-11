@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    container_name: mlb-morning-brief-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      DEFAULT_TEAM_ID: "135"
+      DEFAULT_TEAM_NAME: "聖地牙哥教士"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      OLLAMA_MODEL: "qwen3:1.7b"
+      DATABASE_PATH: "/app/data/mlb_brief.db"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
+      DISCORD_BOT_TOKEN: "${DISCORD_BOT_TOKEN:-}"
+      DISCORD_GUILD_ID: "${DISCORD_GUILD_ID:-}"
+      TRACKED_PLAYER_IDS: "592518,665487,701538"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bot:
+    build: .
+    container_name: mlb-morning-brief-discord-bot
+    restart: unless-stopped
+    command: ["python", "-m", "app.discord_bot"]
+    environment:
+      API_INTERNAL_URL: "http://api:8001"
+      DISCORD_BOT_TOKEN: "${DISCORD_BOT_TOKEN:-}"
+      DISCORD_GUILD_ID: "${DISCORD_GUILD_ID:-}"
+    depends_on:
+      api:
+        condition: service_healthy

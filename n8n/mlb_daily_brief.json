@@ -1,0 +1,114 @@
+{
+  "name": "MLB 每日智能早報 - 本機免費版",
+  "id": "vjmWqyunkMr87qr4",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "手動測試",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [260, 220]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "daily-schedule",
+      "name": "每天早上 8 點",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/api/deliver",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "team_id", "value": "135"},
+            {"name": "team_name", "value": "聖地牙哥教士"},
+            {"name": "use_llm", "value": "true"}
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "get-brief",
+      "name": "產生 MLB 早報",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message-field",
+              "name": "message",
+              "value": "={{ $json.brief.message }}",
+              "type": "string"
+            },
+            {
+              "id": "llm-field",
+              "name": "used_llm",
+              "value": "={{ $json.brief.used_llm }}",
+              "type": "boolean"
+            },
+            {
+              "id": "delivery-status-field",
+              "name": "delivery_status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "channel-field",
+              "name": "delivery_channel",
+              "value": "={{ $json.delivery_channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "preview",
+      "name": "預覽早報",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 320]
+    }
+  ],
+  "connections": {
+    "手動測試": {
+      "main": [[{"node": "產生 MLB 早報", "type": "main", "index": 0}]]
+    },
+    "每天早上 8 點": {
+      "main": [[{"node": "產生 MLB 早報", "type": "main", "index": 0}]]
+    },
+    "產生 MLB 早報": {
+      "main": [[{"node": "預覽早報", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Asia/Taipei",
+    "executionOrder": "v1",
+    "errorWorkflow": "MLBErrorHandler2026"
+  },
+  "versionId": "c29d7bed-c67f-423b-9ee6-6358b9ee3a20",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
+
